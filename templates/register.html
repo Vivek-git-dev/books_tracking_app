@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Register - Book Tracker{% endblock %}
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card" style="border-radius:10px;">
+        <div class="card-body p-4">
+          <h2 class="section-title">Create an Account</h2>
+          <form method="post" id="register-form">
+            {{ form.hidden_tag() }}
+            <div class="mb-3">
+              {{ form.name.label(class_='form-label') }}
+              {{ form.name(class_='form-control') }}
+            </div>
+            <div class="mb-3">
+              {{ form.email.label(class_='form-label') }}
+              {{ form.email(class_='form-control') }}
+            </div>
+            <div class="mb-3">
+              {{ form.password.label(class_='form-label') }}
+              {{ form.password(class_='form-control') }}
+            </div>
+            <div class="mb-3">
+              {{ form.password2.label(class_='form-label') }}
+              {{ form.password2(class_='form-control') }}
+            </div>
+            <div class="mb-3">
+              {{ form.role.label(class_='form-label') }}
+              {{ form.role(class_='form-select', id='role-select') }}
+            </div>
+
+            <div class="mb-3" id="reg-key-group" style="display:none;">
+              <div class="alert alert-warning">Admin registration is intended for authorized users only. If you do not require administrative privileges, please register as a normal user.</div>
+              {{ form.registration_key.label(class_='form-label') }}
+              {{ form.registration_key(class_='form-control', id='reg-key') }}
+            </div>
+
+            <div class="d-flex gap-2">
+              {{ form.submit(class_='btn btn-primary') }}
+              <a class="btn btn-outline-secondary" href="{{ url_for('login') }}">Sign In</a>
+            </div>
+          </form>
+          <script>
+            document.addEventListener('DOMContentLoaded', function () {
+              const roleSelect = document.getElementById('role-select');
+              const regGroup = document.getElementById('reg-key-group');
+              function toggle() {
+                if (!roleSelect) return;
+                if (roleSelect.value === 'Admin') {
+                  regGroup.style.display = 'block';
+                } else {
+                  regGroup.style.display = 'none';
+                }
+              }
+              roleSelect.addEventListener('change', toggle);
+              toggle();
+            });
+          </script>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Book Tracker{% endblock %}</title>
+    <!-- Bootstrap 5 (via CDN) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+      :root {
+        --primary-color: #1a7d7d;
+        --primary-light: #2a9d9d;
+        --accent-color: #ff6b6b;
+        --bg-light: #f8f9fa;
+        --text-dark: #2c3e50;
+      }
+
+      * {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+      }
+
+      body {
+        padding-top: 5rem;
+        background-color: var(--bg-light);
+        color: var(--text-dark);
+      }
+
+      .navbar {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+        box-shadow: 0 2px 8px rgba(26, 125, 125, 0.1);
+        border-bottom: none;
+      }
+
+      .navbar-brand {
+        font-size: 1.5rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+      }
+
+      .navbar-brand:hover {
+        opacity: 0.9;
+      }
+
+      .nav-link {
+        font-weight: 500;
+        transition: opacity 0.3s ease;
+        margin: 0 0.5rem;
+      }
+
+      .nav-link:hover {
+        opacity: 0.8;
+      }
+
+      .btn-add {
+        background-color: white;
+        color: var(--primary-color);
+        font-weight: 600;
+        border-radius: 6px;
+        padding: 0.5rem 1rem;
+        transition: all 0.3s ease;
+      }
+
+      .btn-add:hover {
+        background-color: #f0f0f0;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(26, 125, 125, 0.15);
+      }
+
+      main.container {
+        max-width: 1200px;
+        margin-top: 2rem;
+        margin-bottom: 2rem;
+      }
+
+      .alert {
+        border-radius: 8px;
+        border: none;
+        margin-bottom: 2rem;
+      }
+
+      .alert-success {
+        background-color: #d4edda;
+        color: #155724;
+      }
+
+      .alert-danger {
+        background-color: #f8d7da;
+        color: #721c24;
+      }
+
+      .section-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 1.5rem;
+        letter-spacing: -0.5px;
+      }
+
+      h3 {
+        font-weight: 600;
+        color: var(--text-dark);
+      }
+
+      .book-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        height: 100%;
+      }
+
+      .book-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(26, 125, 125, 0.15);
+      }
+
+      .book-card-body {
+        padding: 1.5rem;
+      }
+
+      .book-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+      }
+
+      .book-author {
+        color: #7f8c8d;
+        font-size: 0.95rem;
+        margin-bottom: 1rem;
+      }
+
+      .book-info {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+        color: #7f8c8d;
+      }
+
+      .book-status {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+
+      .status-reading {
+        background-color: #e3f2fd;
+        color: #1976d2;
+      }
+
+      .status-completed {
+        background-color: #e8f5e9;
+        color: #388e3c;
+      }
+
+      .status-planned {
+        background-color: #fff3e0;
+        color: #f57c00;
+      }
+
+      .star-icon {
+        color: var(--accent-color);
+        font-size: 1rem;
+      }
+
+      .btn-sm {
+        border-radius: 6px;
+        font-weight: 500;
+        padding: 0.375rem 0.75rem;
+        font-size: 0.85rem;
+        transition: all 0.2s ease;
+      }
+
+      .btn-outline-secondary {
+        color: var(--primary-color);
+        border-color: var(--primary-color);
+      }
+
+      .btn-outline-secondary:hover {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+      }
+
+      .btn-primary {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+        font-weight: 600;
+        border-radius: 6px;
+        padding: 0.6rem 1.5rem;
+      }
+
+      .btn-primary:hover {
+        background-color: var(--primary-light);
+        border-color: var(--primary-light);
+        transform: translateY(-2px);
+      }
+
+      .form-control, .form-select {
+        border-radius: 6px;
+        border: 1px solid #e0e0e0;
+        padding: 0.75rem;
+        font-size: 0.95rem;
+      }
+
+      .form-control:focus, .form-select:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(26, 125, 125, 0.15);
+      }
+
+      .form-label {
+        font-weight: 600;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+      }
+
+      .stat-card {
+        background: white;
+        border-radius: 10px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        text-align: center;
+        transition: all 0.3s ease;
+      }
+
+      .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(26, 125, 125, 0.15);
+      }
+
+      .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin: 0.5rem 0;
+      }
+
+      .stat-label {
+        font-size: 0.95rem;
+        color: #7f8c8d;
+        font-weight: 500;
+      }
+
+      .search-form {
+        display: flex;
+        gap: 0.75rem;
+      }
+
+      .search-form input {
+        border-radius: 6px;
+        border: 1px solid #e0e0e0;
+      }
+
+      .search-form button {
+        border-radius: 6px;
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+        color: white;
+        font-weight: 600;
+      }
+
+      .search-form button:hover {
+        background-color: var(--primary-light);
+      }
+
+      .no-books-message {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: #7f8c8d;
+      }
+
+      .no-books-icon {
+        font-size: 3rem;
+        color: #bdc3c7;
+        margin-bottom: 1rem;
+      }
+    </style>
+    {% block head %}{% endblock %}
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+      <div class="container-fluid" style="max-width: 1200px; margin: 0 auto; padding: 0 1rem;">
+        <a class="navbar-brand" href="{{ url_for('index') }}">
+          <i class="fas fa-book-open" style="margin-right: 0.5rem;"></i>BookTracker
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class="nav-item">
+              <a class="nav-link text-white" href="{{ url_for('books', section='reading') }}">Reading</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link text-white" href="{{ url_for('books', section='completed') }}">Completed</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link text-white" href="{{ url_for('books', section='planned') }}">Planned</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link text-white" href="{{ url_for('books', section='favorites') }}">Favorites</a>
+            </li>
+          </ul>
+          <ul class="navbar-nav">
+            {% if current_user.is_authenticated %}
+            <li class="nav-item d-flex align-items-center me-3">
+              <span style="color: #ffffff; margin-right: 0.75rem; font-weight:600;">Hello, {{ current_user.name }}</span>
+            </li>
+            <li class="nav-item me-2">
+              <a class="btn btn-add" href="{{ url_for('add_book') }}">
+                <i class="fas fa-plus" style="margin-right: 0.5rem;"></i>Add Book
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="btn btn-outline-light" href="{{ url_for('logout') }}">Sign Out</a>
+            </li>
+            {% else %}
+            <li class="nav-item me-2">
+              <a class="btn btn-outline-light" href="{{ url_for('login') }}">Sign In</a>
+            </li>
+            <li class="nav-item">
+              <a class="btn btn-add" href="{{ url_for('register') }}">Register</a>
+            </li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <main class="container">
+      {% for category, msg in get_flashed_messages(with_categories=True) %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+          <i class="fas fa-check-circle" style="margin-right: 0.5rem;"></i>{{ msg }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+  </html>

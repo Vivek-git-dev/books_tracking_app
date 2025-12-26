@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Books - {{ section|capitalize }}{% endblock %}
+{% block content %}
+  <div class="mb-4">
+    <h1 class="section-title">{{ section|capitalize }} Books</h1>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="mb-4">
+    <form class="search-form" method="get">
+      {{ form.hidden_tag() }}
+      {{ form.query(class_='form-control flex-grow-1', placeholder='Search by title or author...') }}
+      {{ form.submit(class_='btn') }}
+    </form>
+  </div>
+
+  {% if books|length == 0 %}
+    <div class="no-books-message">
+      <div class="no-books-icon">
+        <i class="fas fa-search"></i>
+      </div>
+      <p>No books found in this section.</p>
+      <a href="{{ url_for('add_book') }}" class="btn btn-primary mt-2">Add a Book</a>
+    </div>
+  {% else %}
+    <div class="row">
+    {% for book in books %}
+      <div class="col-lg-4 col-md-6 mb-4">
+        <div class="card book-card">
+          <div class="book-card-body">
+            <!-- Book Status Badge -->
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <span class="book-status status-{{ book.status }}">
+                {{ book.status|capitalize }}
+              </span>
+              {% if book.favorite %}
+                <i class="fas fa-star star-icon"></i>
+              {% endif %}
+            </div>
+
+            <!-- Book Title -->
+            <h5 class="book-title">{{ book.title }}</h5>
+
+            <!-- Author -->
+            {% if book.author %}
+              <p class="book-author">by {{ book.author }}</p>
+            {% endif %}
+
+            <!-- Book Info -->
+            <div style="margin-bottom: 1rem;">
+              {% if book.rating is not none %}
+                <div class="book-info">
+                  <i class="fas fa-star" style="color: #ffc107;"></i>
+                  <span>{{ book.rating }}/5</span>
+                </div>
+              {% endif %}
+
+              {% if book.notes %}
+                <p style="font-size: 0.9rem; color: #7f8c8d; margin-top: 0.5rem;">{{ book.notes[:100] }}{% if book.notes|length > 100 %}...{% endif %}</p>
+              {% endif %}
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex gap-2 flex-wrap">
+              <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('edit_book', book_id=book.id) }}" title="Edit">
+                <i class="fas fa-edit"></i>
+              </a>
+              <form method="post" action="{{ url_for('toggle_fav', book_id=book.id) }}" style="display:inline;" title="{% if book.favorite %}Remove from{% else %}Add to{% endif %} favorites">
+                {{ form.hidden_tag() }}
+                <button class="btn btn-sm btn-outline-secondary" type="submit">
+                  <i class="fas fa-heart" style="color: {% if book.favorite %}var(--accent-color){% else %}inherit{% endif %};"></i>
+                </button>
+              </form>
+              <form method="post" action="{{ url_for('delete_book', book_id=book.id) }}" onsubmit="return confirm('Delete this book?');" style="display:inline;" title="Delete">
+                {{ form.hidden_tag() }}
+                <button class="btn btn-sm btn-outline-danger" type="submit">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+    </div>
+  {% endif %}
+{% endblock %}

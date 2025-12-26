@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Book Tracker - Dashboard{% endblock %}
+{% block content %}
+  <div class="mb-4">
+    <h1 class="section-title">Your Reading Dashboard</h1>
+  </div>
+
+  <!-- Statistics Grid -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Total Books</div>
+      <div class="stat-number">{{ total }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Currently Reading</div>
+      <div class="stat-number">{{ reading_count }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Completed</div>
+      <div class="stat-number">{{ completed_count }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Planned</div>
+      <div class="stat-number">{{ planned_count }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Favorites</div>
+      <div class="stat-number">{{ favorites_count }}</div>
+    </div>
+  </div>
+
+  <!-- Recent Books Section -->
+  <div class="mt-5">
+    <h3 style="margin-bottom: 2rem;">Recently Added</h3>
+    {% if recent %}
+      <div class="row">
+      {% for book in recent %}
+        <div class="col-lg-4 col-md-6 mb-4">
+          <div class="card book-card">
+            <div class="book-card-body">
+              <!-- Book Status Badge -->
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="book-status status-{{ book.status }}">
+                  {{ book.status|capitalize }}
+                </span>
+                {% if book.favorite %}
+                  <i class="fas fa-star star-icon"></i>
+                {% endif %}
+              </div>
+
+              <!-- Book Title -->
+              <h5 class="book-title">{{ book.title }}</h5>
+
+              <!-- Author -->
+              {% if book.author %}
+                <p class="book-author">by {{ book.author }}</p>
+              {% endif %}
+
+              <!-- Book Info -->
+              {% if book.rating is not none %}
+                <div class="book-info">
+                  <i class="fas fa-star" style="color: #ffc107;"></i>
+                  <span>{{ book.rating }}/5</span>
+                </div>
+              {% endif %}
+
+              {% if book.notes %}
+                <p class="book-info" style="font-size: 0.9rem; margin-top: 1rem;">{{ book.notes[:80] }}{% if book.notes|length > 80 %}...{% endif %}</p>
+              {% endif %}
+
+              <!-- Action Buttons -->
+              <div class="d-flex gap-2 mt-3">
+                <a class="btn btn-sm btn-outline-secondary flex-grow-1" href="{{ url_for('edit_book', book_id=book.id) }}">
+                  <i class="fas fa-edit"></i> Edit
+                </a>
+                <form method="post" action="{{ url_for('toggle_fav', book_id=book.id) }}" style="display:inline;">
+                  <button class="btn btn-sm btn-outline-secondary" type="submit" title="{% if book.favorite %}Remove from{% else %}Add to{% endif %} favorites">
+                    <i class="fas fa-heart" style="color: {% if book.favorite %}var(--accent-color){% else %}inherit{% endif %};"></i>
+                  </button>
+                </form>
+                <form method="post" action="{{ url_for('delete_book', book_id=book.id) }}" onsubmit="return confirm('Delete this book?');" style="display:inline;">
+                  <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+      </div>
+    {% else %}
+      <div class="no-books-message">
+        <div class="no-books-icon">
+          <i class="fas fa-inbox"></i>
+        </div>
+        <p>No books yet. Start by <a href="{{ url_for('add_book') }}" style="color: var(--primary-color); font-weight: 600;">adding a book</a></p>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}
